@@ -16,8 +16,8 @@ open System.Collections.Generic
 open Mouse
 open Keyboard
 
-let private ICON_RUN_NAME = "TrayIcon-Run.ico"
-let private ICON_STOP_NAME = "TrayIcon-Stop.ico"
+let private ICON_RUN_NAME = "W10Wheel.icon.TrayIcon-Run.ico"
+let private ICON_STOP_NAME = "W10Wheel.icon.TrayIcon-Stop.ico"
 
 let mutable private selectedProperties: string = Properties.DEFAULT_DEF
 
@@ -127,6 +127,7 @@ let mutable private passModeMenuItem: ToolStripMenuItem = null
 
 let private getTrayText b =
     sprintf "%s - %s" AppDef.PROGRAM_NAME_NET (convLang (if b then "Stopped" else "Runnable"))
+
 
 let private getIcon (name: string) =
     let stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(name)
