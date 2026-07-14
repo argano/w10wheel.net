@@ -19,22 +19,22 @@ open Keyboard
 let private ICON_RUN_NAME = "TrayIcon-Run.ico"
 let private ICON_STOP_NAME = "TrayIcon-Stop.ico"
 
-let private selectedProperties: string ref = ref Properties.DEFAULT_DEF
+let mutable private selectedProperties: string = Properties.DEFAULT_DEF
 
 let setSelectedProperties name =
-    Volatile.Write(selectedProperties, name)
+    Volatile.Write(&selectedProperties, name)
 
 let private getSelectedProperties () =
-    Volatile.Read(selectedProperties)
+    Volatile.Read(&selectedProperties)
 
-let private firstTrigger: Trigger ref = ref LRTrigger
-let private pollTimeout = ref 200
-let private processPriority = ref ProcessPriority.AboveNormal
-let private sendMiddleClick = ref false
+let mutable private firstTrigger: Trigger = LRTrigger
+let mutable private pollTimeout = 200
+let mutable private processPriority = ProcessPriority.AboveNormal
+let mutable private sendMiddleClick = false
 
-let private keyboardHook = ref false
-let private targetVKCode = ref (Keyboard.getVKCode(DataID.VK_NONCONVERT))
-let private uiLanguage = ref (Locale.getLanguage())
+let mutable private keyboardHook: bool = false
+let mutable private targetVKCode: int = Keyboard.getVKCode DataID.VK_NONCONVERT
+let mutable private uiLanguage: string = Locale.getLanguage()
 
 type MenuDict = Dictionary<string, ToolStripMenuItem>
 
@@ -48,10 +48,10 @@ let private keyboardMenuDict = new MenuDict()
 let private vhAdjusterMenuDict = new MenuDict()
 
 let isKeyboardHook () =
-    Volatile.Read(keyboardHook)
+    Volatile.Read(&keyboardHook)
 
 let getTargetVKCode () =
-    Volatile.Read(targetVKCode)
+    Volatile.Read(&targetVKCode)
 
 let isTriggerKey (ke: KeyboardEvent) =
     ke.VKCode = getTargetVKCode()
@@ -60,7 +60,7 @@ let isNoneTriggerKey () =
     getTargetVKCode() = 0
 
 let isSendMiddleClick () =
-    Volatile.Read(sendMiddleClick)
+    Volatile.Read(&sendMiddleClick)
 
 let private notifyIcon = new System.Windows.Forms.NotifyIcon()
 
@@ -68,7 +68,7 @@ let private isSeparator (item: ToolStripItem): bool =
     item :? ToolStripSeparator
 
 let getUILanguage () =
-    Volatile.Read(uiLanguage)
+    Volatile.Read(&uiLanguage)
 
 let convLang (msg: string) =
     Debug.WriteLine("convLang: " + msg)
@@ -234,10 +234,10 @@ let getAccelMultiplier () =
         Accel.Multiplier.DArray
 
 let private getFirstTrigger () =
-    Volatile.Read(firstTrigger)
+    Volatile.Read(&firstTrigger)
 
 let private getProcessPriority () =
-    Volatile.Read(processPriority)
+    Volatile.Read(&processPriority)
 
 let isTrigger (e: Trigger) =
     getFirstTrigger() = e
@@ -589,7 +589,7 @@ type LastFlags() =
     *)
 
 let getPollTimeout () =
-    Volatile.Read(pollTimeout)
+    Volatile.Read(&pollTimeout)
 
 let isPassMode () =
     Pass.Mode
@@ -647,8 +647,8 @@ let private getBooleanOfName (name: string): bool =
     | DataID.customAccelTable -> Accel.CustomTable
     | DataID.draggedLock -> Scroll.DraggedLock
     | DataID.swapScroll -> Scroll.Swap
-    | DataID.sendMiddleClick -> Volatile.Read(sendMiddleClick)
-    | DataID.keyboardHook -> Volatile.Read(keyboardHook)
+    | DataID.sendMiddleClick -> Volatile.Read(&sendMiddleClick)
+    | DataID.keyboardHook -> Volatile.Read(&keyboardHook)
     | DataID.vhAdjusterMode -> VHAdjuster.Mode
     | DataID.firstPreferVertical -> VHAdjuster.FirstPreferVertical
     | DataID.passMode -> Pass.Mode
@@ -668,8 +668,8 @@ let private setBooleanOfName (name:string) (b:bool) =
     | DataID.customAccelTable -> Accel.CustomTable <- b
     | DataID.draggedLock -> Scroll.DraggedLock <- b
     | DataID.swapScroll -> Scroll.Swap <- b
-    | DataID.sendMiddleClick -> Volatile.Write(sendMiddleClick, b)
-    | DataID.keyboardHook -> Volatile.Write(keyboardHook, b)
+    | DataID.sendMiddleClick -> Volatile.Write(&sendMiddleClick, b)
+    | DataID.keyboardHook -> Volatile.Write(&keyboardHook, b)
     | DataID.vhAdjusterMode -> VHAdjuster.Mode <- b
     | DataID.firstPreferVertical -> VHAdjuster.FirstPreferVertical <- b
     | DataID.passMode -> Pass.Mode <- b
@@ -719,7 +719,7 @@ let setChangeTrigger (f: unit -> unit) =
 let private setTrigger (text: string) =
     let res = Mouse.getTriggerOfStr text
     Debug.WriteLine("setTrigger: " + res.Name)
-    Volatile.Write(firstTrigger, res)
+    Volatile.Write(&firstTrigger, res)
 
     setMenuEnabled boolMenuDict DataID.sendMiddleClick res.IsSingle
     setMenuEnabled boolMenuDict DataID.draggedLock res.IsDrag
@@ -839,7 +839,7 @@ let private createAccelTableMenu () =
 let private setPriority name =
     let p = ProcessPriority.getPriority name
     Debug.WriteLine("setPriority: " + p.Name)
-    Volatile.Write(processPriority, p)
+    Volatile.Write(&processPriority, p)
     ProcessPriority.setPriority p
 
 let private createPriorityMenu () =
@@ -857,7 +857,7 @@ let private createPriorityMenu () =
 
 let private getNumberOfName (name: string): int =
     match name with
-    | DataID.pollTimeout -> Volatile.Read(pollTimeout)
+    | DataID.pollTimeout -> Volatile.Read(&pollTimeout)
     | DataID.scrollLocktime -> Scroll.LockTime
     | DataID.verticalThreshold -> Threshold.Vertical
     | DataID.horizontalThreshold -> Threshold.Horizontal
@@ -871,7 +871,7 @@ let private getNumberOfName (name: string): int =
 let private setNumberOfName (name: string) (n: int): unit =
     Debug.WriteLine(sprintf "setNumber: %s = %d" name n)
     match name with
-    | DataID.pollTimeout -> Volatile.Write(pollTimeout, n)
+    | DataID.pollTimeout -> Volatile.Write(&pollTimeout, n)
     | DataID.scrollLocktime -> Scroll.LockTime <- n
     | DataID.verticalThreshold -> Threshold.Vertical <- n
     | DataID.horizontalThreshold -> Threshold.Horizontal <- n
@@ -976,7 +976,7 @@ let private createVhAdjusterMenu () =
 
 let private setTargetVKCode name =
     Debug.WriteLine("setTargetVKCode: " + name)
-    Volatile.Write(targetVKCode, Keyboard.getVKCode name)
+    Volatile.Write(&targetVKCode, Keyboard.getVKCode name)
 
 
 
@@ -1133,7 +1133,7 @@ let private isCreatedMenuItems (): bool =
 let private setUILanguage lang =
     Debug.WriteLine("setUILanguage: " + lang)
     let reset = lang <> getUILanguage()
-    Volatile.Write(uiLanguage, lang)
+    Volatile.Write(&uiLanguage, lang)
 
     if reset && isCreatedMenuItems() then
         resetMenuText()
@@ -1279,7 +1279,7 @@ let loadProperties (update:bool): unit =
         setUILanguageOfProperty()
 
         BooleanNames |> Array.iter (fun n -> setBooleanOfProperty n)
-        WinHook.setOrUnsetKeyboardHook (Volatile.Read(keyboardHook))
+        WinHook.setOrUnsetKeyboardHook (Volatile.Read(&keyboardHook))
 
         Debug.WriteLine("setNumberOfProperties")
         let setNum = setNumberOfProperty

@@ -7,7 +7,6 @@
 
 open System
 open System.IO
-open System.Diagnostics
 open System.Threading
 
 let LOCK_FILE_DIR = Path.GetTempPath()
@@ -15,17 +14,17 @@ let LOCK_FILE_NAME = AppDef.PROGRAM_NAME + ".lock"
 
 let LOCK_FILE_PATH = Path.Combine(LOCK_FILE_DIR, LOCK_FILE_NAME)
 
-let private lock: FileStream ref = ref null
+let mutable private lock: FileStream = null;
 
 let isLocked (): bool =
-    Volatile.Read(lock) <> null
+    Volatile.Read(&lock) <> null
 
 let tryLock (): bool =
     if isLocked() then
         raise (InvalidOperationException())
 
     try
-        Volatile.Write(lock, new FileStream(LOCK_FILE_PATH, FileMode.OpenOrCreate,
+        Volatile.Write(&lock, new FileStream(LOCK_FILE_PATH, FileMode.OpenOrCreate,
                                  FileAccess.ReadWrite, FileShare.None))
         true
     with
@@ -33,4 +32,4 @@ let tryLock (): bool =
 
 let unlock () =
     if isLocked() then
-        Volatile.Read(lock).Close()
+        Volatile.Read(&lock).Close()

@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net5.0-windows</TargetFramework>
+    <TargetFramework>net8.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <Win32Resource>icon\AppIcon.res</Win32Resource>
     <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
@@ -53,9 +53,5 @@
     <Compile Include="src\EventHandler.fs" />
     <Compile Include="src\Dispatcher.fs" />
     <Compile Include="src\Program.fs" />
-  </ItemGroup>
-  <ItemGroup>
-    <PackageReference Include="Microsoft.VisualBasic" Version="10.3.0" />
-    <PackageReference Include="System.Configuration.ConfigurationManager" Version="10.0.9" />
   </ItemGroup>
 </Project>
