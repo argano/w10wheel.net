@@ -10,14 +10,12 @@
 open System
 open System.Diagnostics
 open System.Threading
-open FSharp.NativeInterop
-open WinAPI.Message
 
 type HookInfo = WinAPI.MSLLHOOKSTRUCT
 type KHookInfo = WinAPI.KBDLLHOOKSTRUCT
 
-let private mouseHhk: nativeint ref = ref IntPtr.Zero
-let private keyboardHhk: nativeint ref = ref IntPtr.Zero
+let mutable private mouseHhk: nativeint = IntPtr.Zero
+let mutable private keyboardHhk: nativeint = IntPtr.Zero
 
 let mutable private mouseDispatcher: WinAPI.LowLevelMouseProc = null
 let mutable private keyboardDispatcher: WinAPI.LowLevelKeyboardProc = null
@@ -40,34 +38,34 @@ let private __setKeyboardHook () =
     WinAPI.SetWindowsHookExK(WinAPI.WH_KEYBOARD_LL, keyboardDispatcher, hMod, 0u)
 
 let callNextMouseHook nCode wParam info =
-    let hhk = Volatile.Read(mouseHhk)
+    let hhk = Volatile.Read(&mouseHhk)
     WinAPI.CallNextHookExM(hhk, nCode, wParam, info)
 
 let callNextKeyboardHook nCode wParam info =
-    let hhk = Volatile.Read(keyboardHhk)
+    let hhk = Volatile.Read(&keyboardHhk)
     WinAPI.CallNextHookExK(hhk, nCode, wParam, info)
 
 let setMouseHook (): bool =
     let hhk = __setMouseHook()
-    Volatile.Write(mouseHhk, hhk)
+    Volatile.Write(&mouseHhk, hhk)
     hhk <> IntPtr.Zero
 
 let setKeyboardHook (): bool =
     let hhk = __setKeyboardHook()
-    Volatile.Write(keyboardHhk, hhk)
+    Volatile.Write(&keyboardHhk, hhk)
     hhk <> IntPtr.Zero
 
 let unhookMouse () =
-    let hhk = Volatile.Read(mouseHhk)
+    let hhk = Volatile.Read(&mouseHhk)
     if hhk <> IntPtr.Zero then
         __unhook hhk
-        Volatile.Write(mouseHhk, IntPtr.Zero)
+        Volatile.Write(&mouseHhk, IntPtr.Zero)
 
 let unhookKeyboard () =
-    let hhk = Volatile.Read(keyboardHhk)
+    let hhk = Volatile.Read(&keyboardHhk)
     if hhk <> IntPtr.Zero then
         __unhook hhk
-        Volatile.Write(keyboardHhk, IntPtr.Zero)
+        Volatile.Write(&keyboardHhk, IntPtr.Zero)
         
 let setOrUnsetKeyboardHook (b: bool): unit =
     Debug.WriteLine(sprintf "setOrUnsetKeyboardHook: %b" b)
