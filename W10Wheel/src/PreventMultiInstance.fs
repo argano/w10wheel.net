@@ -14,7 +14,7 @@ let LOCK_FILE_NAME = AppDef.PROGRAM_NAME + ".lock"
 
 let LOCK_FILE_PATH = Path.Combine(LOCK_FILE_DIR, LOCK_FILE_NAME)
 
-let mutable private lock: FileStream = null;
+let mutable private lock: FileStream = null
 
 let isLocked (): bool =
     Volatile.Read(&lock) <> null
