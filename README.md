@@ -1,8 +1,8 @@
 # W10Wheel.NET
 W10Wheel.NET is the Mouse Wheel Simulator for Windows 10.  
-[W10Wheel (Java Edition)](https://github.com/ykon/w10wheel) ported to .NET Framework.
+[W10Wheel (Java Edition)](https://github.com/ykon/w10wheel) ported to .NET.
 ## Supported
-Windows and .NET Core 10.0 or later.
+Windows and .NET 10.0 or later.
 <https://dotnet.microsoft.com/ja-jp/download/dotnet/10.0>
 ### Windows 8.1
 Requires software to enable scroll inactive windows, such as WizMouse.  
