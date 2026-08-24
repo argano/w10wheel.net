@@ -33,3 +33,4 @@ let tryLock (): bool =
 let unlock () =
     if isLocked() then
         Volatile.Read(&lock).Close()
+        Volatile.Write(&lock, null)
