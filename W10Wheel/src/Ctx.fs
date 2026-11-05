@@ -1365,7 +1365,7 @@ let private createSavePropertiesMenuItem () =
 
 let private createOpenDirMenuItem (dir: string) =
     let item = createMenuItem_NonID "Open Dir"
-    addClick item (fun _ -> Process.Start(dir) |> ignore)
+    addClick item (fun _ -> Process.Start(ProcessStartInfo(dir, UseShellExecute = true)) |> ignore)
 
 let private DEFAULT_DEF = Properties.DEFAULT_DEF
 
