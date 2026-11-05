@@ -50,7 +50,14 @@ let setMouseHook (): bool =
     Volatile.Write(&mouseHhk, hhk)
     hhk <> IntPtr.Zero
 
+let unhookKeyboard () =
+    let hhk = Volatile.Read(&keyboardHhk)
+    if hhk <> IntPtr.Zero then
+        __unhook hhk
+        Volatile.Write(&keyboardHhk, IntPtr.Zero)
+
 let setKeyboardHook (): bool =
+    unhookKeyboard()
     let hhk = __setKeyboardHook()
     Volatile.Write(&keyboardHhk, hhk)
     hhk <> IntPtr.Zero
@@ -60,12 +67,6 @@ let unhookMouse () =
     if hhk <> IntPtr.Zero then
         __unhook hhk
         Volatile.Write(&mouseHhk, IntPtr.Zero)
-
-let unhookKeyboard () =
-    let hhk = Volatile.Read(&keyboardHhk)
-    if hhk <> IntPtr.Zero then
-        __unhook hhk
-        Volatile.Write(&keyboardHhk, IntPtr.Zero)
         
 let setOrUnsetKeyboardHook (b: bool): unit =
     Debug.WriteLine(sprintf "setOrUnsetKeyboardHook: %b" b)
