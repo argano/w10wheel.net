@@ -8,8 +8,6 @@
 open System
 open System.Diagnostics
 open System.Threading
-open System.Runtime.InteropServices
-open Microsoft.FSharp.NativeInterop
 
 open Mouse
 
@@ -480,22 +478,22 @@ let private noneUp (me: MouseEvent): nativeint =
 
     getResult checkers me
 
-let private __procDownLR: (MouseEvent -> nativeint) ref = ref lrDown
-let private __procUpLR: (MouseEvent -> nativeint) ref = ref lrUp
-let private __procDownS: (MouseEvent -> nativeint) ref = ref noneDown
-let private __procUpS: (MouseEvent -> nativeint) ref = ref noneUp
+let mutable private __procDownLR: (MouseEvent -> nativeint) = lrDown
+let mutable private __procUpLR: (MouseEvent -> nativeint) = lrUp
+let mutable private __procDownS: (MouseEvent -> nativeint) = noneDown
+let mutable private __procUpS: (MouseEvent -> nativeint) = noneUp
 
 let private procDownLR (d: MouseEvent): nativeint =
-    Volatile.Read(__procDownLR)(d)
+    Volatile.Read(&__procDownLR)(d)
 
 let private procUpLR (d: MouseEvent): nativeint =
-    Volatile.Read(__procUpLR)(d)
+    Volatile.Read(&__procUpLR)(d)
 
 let private procDownS (d: MouseEvent): nativeint =
-    Volatile.Read(__procDownS)(d)
+    Volatile.Read(&__procDownS)(d)
 
 let private procUpS (d: MouseEvent): nativeint =
-    Volatile.Read(__procUpS)(d)
+    Volatile.Read(&__procUpS)(d)
 
 let leftDown (info: HookInfo) =
     //Debug.WriteLine("LeftDown")
@@ -562,10 +560,10 @@ let private changeTrigger (): unit =
             Debug.WriteLine("set none down/up")
             noneDown, noneUp, noneDown, noneUp
 
-    Volatile.Write(__procDownLR, downLR)
-    Volatile.Write(__procUpLR, upLR)
-    Volatile.Write(__procDownS, downS)
-    Volatile.Write(__procUpS, upS)
+    Volatile.Write(&__procDownLR, downLR)
+    Volatile.Write(&__procUpLR, upLR)
+    Volatile.Write(&__procDownS, downS)
+    Volatile.Write(&__procUpS, upS)
 
 let setChangeTrigger () =
     Ctx.setChangeTrigger changeTrigger
